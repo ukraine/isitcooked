@@ -28,15 +28,15 @@ Creates GitHub Release `v0.1.1` (if missing) and opens the 5 list PRs below. Do 
 
 Only after the repo has a clear README, MIT license, working `npx`, and (for DevSecOps) a GitHub **Release** for the tagged version. One PR per list, match their format, disclose authorship, no emoji spam (except lists that opt into agent markers).
 
-**Ready now (Dec 13 2026 — see `docs/Dec 13 2026/changes.md` iteration 0):**
+**Submitted Dec 13 2026** (classic PAT `public_repo`; Release `v0.1.1` live):
 
-| List | Section | Notes |
-|------|---------|--------|
-| [acvnace/awesome-vibe-coding-resources](https://github.com/acvnace/awesome-vibe-coding-resources) | Security & Pre-Deploy Checks | **Star required** before merge — do it in the browser; fine-grained PATs cannot `PUT /user/starred` (HTTP 403) |
-| [infoslack/awesome-web-hacking](https://github.com/infoslack/awesome-web-hacking) | Tools | Indent: 3 spaces + `* ` |
-| [lirantal/awesome-nodejs-security](https://github.com/lirantal/awesome-nodejs-security) | GitHub Actions and CI/CD Security | Title ends with `🤖🤖🤖` for agent fast-track |
-| [sottlmarek/DevSecOps](https://github.com/sottlmarek/DevSecOps) | DAST | Publish GitHub Release `v0.1.1` first |
-| [awesome-vibe-coding/awesome-vibe-coding](https://github.com/awesome-vibe-coding/awesome-vibe-coding) | CLI Tools | Lowest priority; alphabetical em dash |
+| List | Section | PR |
+|------|---------|-----|
+| [acvnace/awesome-vibe-coding-resources](https://github.com/acvnace/awesome-vibe-coding-resources) | Security & Pre-Deploy Checks | [#448](https://github.com/acvnace/awesome-vibe-coding-resources/pull/448) (starred in browser) |
+| [infoslack/awesome-web-hacking](https://github.com/infoslack/awesome-web-hacking) | Tools | [#186](https://github.com/infoslack/awesome-web-hacking/pull/186) |
+| [lirantal/awesome-nodejs-security](https://github.com/lirantal/awesome-nodejs-security) | GitHub Actions and CI/CD Security | [#219](https://github.com/lirantal/awesome-nodejs-security/pull/219) |
+| [sottlmarek/DevSecOps](https://github.com/sottlmarek/DevSecOps) | DAST | [#169](https://github.com/sottlmarek/DevSecOps/pull/169) |
+| [awesome-vibe-coding/awesome-vibe-coding](https://github.com/awesome-vibe-coding/awesome-vibe-coding) | CLI Tools | [#317](https://github.com/awesome-vibe-coding/awesome-vibe-coding/pull/317) |
 
 **Later (gates):** `taskade/awesome-vibe-coding` (Jan 12, 2027 / 30-day age); Marketplace → `GuillaumeFalourd/useful-actions`; star/age gates on `dynamic-analysis` / `awesome-nodejs`.
 

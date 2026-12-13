@@ -40,6 +40,8 @@ Only after the repo has a clear README, MIT license, working `npx`, and (for Dev
 
 **Later (gates):** `taskade/awesome-vibe-coding` (Jan 12, 2027 / 30-day age); Marketplace → `GuillaumeFalourd/useful-actions`; star/age gates on `dynamic-analysis` / `awesome-nodejs`.
 
+**Review bots:** If cubic (or similar) flags “personal project / N stars” and that rule is **not** in the list `CONTRIBUTING.md`, reply won’t-fix + cite CONTRIBUTING; don’t pad the README. See `docs/globalDev/npmOssPackage.md` → Review bots on awesome PRs. Example: lirantal [#219](https://github.com/lirantal/awesome-nodejs-security/pull/219).
+
 **Pitch line (adapt per list):**
 
 > Free MIT CLI: `npx isitcooked <domain>` runs local zero-auth passive checks (headers, SPF/DMARC, robots/sitemap, `.env`/`.git`/source-map exposure). Optional deeper scan at [audit.yatsiv.com](https://audit.yatsiv.com).

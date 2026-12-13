@@ -21,13 +21,17 @@
   "keywords": [
     "security",
     "pre-launch",
-    "checklist",
+    "headers",
+    "dmarc",
+    "spf",
+    "cli",
+    "github-action",
     "web-security",
     "appsec",
-    "devtools",
-    "vibe-coding",
+    "checklist",
     "scanner",
-    "cli"
+    "devtools",
+    "vibe-coding"
   ],
   "author": "Yuriy Yatsiv <yuriy@yatsiv.com>",
   "license": "MIT",

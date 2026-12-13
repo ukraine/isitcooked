@@ -63,25 +63,19 @@ It does **not** probe `/admin`, fuzz forms, test credentials, or exploit anythin
 
 ---
 
-## GitHub Action
+## Local CLI + GitHub Action
 
-Add to `.github/workflows/pre-launch.yml`:
-
-```yaml
-name: Pre-launch security reminder
-on:
-  pull_request:
-    branches: [main]
-
-jobs:
-  remind:
-    runs-on: ubuntu-latest
-    permissions:
-      pull-requests: write
-    steps:
-      - uses: ukraine/isitcooked@v0
-        with:
-          domain: ${{ vars.PRODUCTION_DOMAIN }}
+```bash
+npx isitcooked yourdomain.com
 ```
 
-Or open the scanner yourself: https://audit.yatsiv.com
+Runs passive header / DNS / crawl / exposure checks on your machine (no API key).  
+Full hosted scan: https://audit.yatsiv.com/?url=yourdomain.com
+
+```yaml
+# .github/workflows/pre-launch.yml
+- uses: ukraine/isitcooked@v0
+  with:
+    url: ${{ vars.PRODUCTION_DOMAIN }}
+    comment: true
+```

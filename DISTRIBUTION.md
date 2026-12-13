@@ -23,7 +23,7 @@ Only after the repo has a clear README, MIT license, and a working `npx` / free 
 
 **Pitch line (adapt per list):**
 
-> Free MIT pre-launch checklist + `npx isitcooked` opener for a no-signup passive web scanner ([audit.yatsiv.com](https://audit.yatsiv.com)).
+> Free MIT CLI: `npx isitcooked <domain>` runs local zero-auth passive checks (headers, SPF/DMARC, robots/sitemap, `.env`/`.git`/source-map exposure). Optional deeper scan at [audit.yatsiv.com](https://audit.yatsiv.com).
 
 ## 3. Show HN / Peerlist / DevHunt
 

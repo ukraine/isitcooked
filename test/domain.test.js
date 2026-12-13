@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { normalizeDomain } from "../bin/isitcooked.js";
+import { normalizeDomain } from "../lib/domain.js";
 
 test("normalizes https URLs and strips www", () => {
   assert.deepEqual(normalizeDomain("https://www.MyApp.com/path?x=1"), {

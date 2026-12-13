@@ -1,66 +1,98 @@
-name: isitcooked pre-launch reminder
-description: Posts a PR comment with the vibe-coding security checklist and a link to the free hosted scanner at audit.yatsiv.com
+name: isitcooked local pre-launch scan
+description: Runs local passive isitcooked checks on a URL and optionally comments a pass/fail table on the PR
 author: Yuriy Yatsiv
 branding:
   icon: shield
   color: orange
 
 inputs:
-  domain:
-    description: Production domain to mention in the comment (optional)
+  url:
+    description: Staging, preview, or production URL / domain to scan locally
+    required: true
+  comment:
+    description: Post or update a PR comment with the Markdown results
     required: false
-    default: ""
+    default: "true"
+  fail-on-error:
+    description: Fail the job when critical exposure checks fail (/.env, /.git, public source maps, HTTPS down)
+    required: false
+    default: "false"
   github-token:
     description: Token used to comment on the pull request
     required: false
     default: ${{ github.token }}
 
+outputs:
+  score:
+    description: Local score 0–100
+    value: ${{ steps.scan.outputs.score }}
+  report-path:
+    description: Path to the JSON report file
+    value: ${{ steps.scan.outputs.report-path }}
+
 runs:
   using: composite
   steps:
-    - name: Comment checklist + scanner link
+    - name: Run local isitcooked scan
+      id: scan
+      shell: bash
+      env:
+        TARGET_URL: ${{ inputs.url }}
+        FAIL_ON_ERROR: ${{ inputs.fail-on-error }}
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        FLAGS=(--json)
+        if [[ "${FAIL_ON_ERROR}" == "true" ]]; then
+          FLAGS+=(--fail-on-error)
+        fi
+        REPORT="${RUNNER_TEMP}/isitcooked-report.json"
+        MD="${RUNNER_TEMP}/isitcooked-report.md"
+        set +e
+        node "${ACTION_PATH}/bin/isitcooked.js" "${TARGET_URL}" "${FLAGS[@]}" > "${REPORT}"
+        CODE=$?
+        set -e
+        if [[ ! -s "${REPORT}" ]]; then
+          echo "Scan produced no output" >&2
+          exit 1
+        fi
+        node "${ACTION_PATH}/scripts/format-md.mjs" "${REPORT}" > "${MD}"
+        SCORE=$(node -e "const r=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')); process.stdout.write(String(r.score))" "${REPORT}")
+        {
+          echo "score=${SCORE}"
+          echo "report-path=${REPORT}"
+          echo "md-path=${MD}"
+          echo "exit-code=${CODE}"
+        } >> "${GITHUB_OUTPUT}"
+        echo "Local isitcooked score: ${SCORE}/100"
+        cat "${MD}"
+        if [[ "${CODE}" -ne 0 && "${FAIL_ON_ERROR}" == "true" ]]; then
+          exit "${CODE}"
+        fi
+
+    - name: Comment results on PR
+      if: ${{ inputs.comment == 'true' && github.event_name == 'pull_request' }}
       uses: actions/github-script@v7
       env:
-        DOMAIN: ${{ inputs.domain }}
+        MD_PATH: ${{ steps.scan.outputs.md-path }}
       with:
         github-token: ${{ inputs.github-token }}
         script: |
-          const domain = (process.env.DOMAIN || "").trim();
-          const scanner = "https://audit.yatsiv.com";
-          const checklist = "https://github.com/ukraine/isitcooked/blob/main/CHECKLIST.md";
-          const domainLine = domain
-            ? `\n**Domain:** \`${domain}\` — after deploy, run a passive scan at ${scanner} (or \`npx isitcooked ${domain}\`).\n`
-            : `\nRun a free passive scan at ${scanner} (or \`npx isitcooked yourdomain.com\`).\n`;
-
-          const body = [
-            "### Pre-launch security (isitcooked.)",
-            "",
-            "Before merge, skim the [14-vuln vibe-coding checklist](" + checklist + ").",
-            domainLine,
-            "Hosted scanner is **passive / read-only** — it does not fuzz, login, or send attack payloads.",
-            "",
-            "_Reminder from [isitcooked](https://github.com/ukraine/isitcooked) · [audit.yatsiv.com](https://audit.yatsiv.com)_",
-          ].join("\n");
-
+          const fs = require('fs');
+          const body = fs.readFileSync(process.env.MD_PATH, 'utf8');
           const { owner, repo } = context.repo;
           const issue_number = context.issue.number;
-          if (!issue_number) {
-            core.info("Not a pull_request event — skipping comment.");
-            return;
-          }
-
-          const marker = "<!-- isitcooked-pre-launch -->";
-          const full = marker + "\n" + body;
+          const marker = '<!-- isitcooked-pre-launch -->';
           const comments = await github.paginate(github.rest.issues.listComments, {
             owner, repo, issue_number, per_page: 100,
           });
-          const existing = comments.find((c) => c.user?.type === "Bot" && c.body?.includes(marker));
+          const existing = comments.find((c) => c.body?.includes(marker));
           if (existing) {
             await github.rest.issues.updateComment({
-              owner, repo, comment_id: existing.id, body: full,
+              owner, repo, comment_id: existing.id, body,
             });
           } else {
             await github.rest.issues.createComment({
-              owner, repo, issue_number, body: full,
+              owner, repo, issue_number, body,
             });
           }

@@ -1,0 +1,66 @@
+name: isitcooked pre-launch reminder
+description: Posts a PR comment with the vibe-coding security checklist and a link to the free hosted scanner at audit.yatsiv.com
+author: Yuriy Yatsiv
+branding:
+  icon: shield
+  color: orange
+
+inputs:
+  domain:
+    description: Production domain to mention in the comment (optional)
+    required: false
+    default: ""
+  github-token:
+    description: Token used to comment on the pull request
+    required: false
+    default: ${{ github.token }}
+
+runs:
+  using: composite
+  steps:
+    - name: Comment checklist + scanner link
+      uses: actions/github-script@v7
+      env:
+        DOMAIN: ${{ inputs.domain }}
+      with:
+        github-token: ${{ inputs.github-token }}
+        script: |
+          const domain = (process.env.DOMAIN || "").trim();
+          const scanner = "https://audit.yatsiv.com";
+          const checklist = "https://github.com/ukraine/isitcooked/blob/main/CHECKLIST.md";
+          const domainLine = domain
+            ? `\n**Domain:** \`${domain}\` — after deploy, run a passive scan at ${scanner} (or \`npx isitcooked ${domain}\`).\n`
+            : `\nRun a free passive scan at ${scanner} (or \`npx isitcooked yourdomain.com\`).\n`;
+
+          const body = [
+            "### Pre-launch security (isitcooked.)",
+            "",
+            "Before merge, skim the [14-vuln vibe-coding checklist](" + checklist + ").",
+            domainLine,
+            "Hosted scanner is **passive / read-only** — it does not fuzz, login, or send attack payloads.",
+            "",
+            "_Reminder from [isitcooked](https://github.com/ukraine/isitcooked) · [audit.yatsiv.com](https://audit.yatsiv.com)_",
+          ].join("\n");
+
+          const { owner, repo } = context.repo;
+          const issue_number = context.issue.number;
+          if (!issue_number) {
+            core.info("Not a pull_request event — skipping comment.");
+            return;
+          }
+
+          const marker = "<!-- isitcooked-pre-launch -->";
+          const full = marker + "\n" + body;
+          const comments = await github.paginate(github.rest.issues.listComments, {
+            owner, repo, issue_number, per_page: 100,
+          });
+          const existing = comments.find((c) => c.user?.type === "Bot" && c.body?.includes(marker));
+          if (existing) {
+            await github.rest.issues.updateComment({
+              owner, repo, comment_id: existing.id, body: full,
+            });
+          } else {
+            await github.rest.issues.createComment({
+              owner, repo, issue_number, body: full,
+            });
+          }

@@ -1,0 +1,16 @@
+# Copy to .github/workflows/pre-launch.yml in your app repo.
+name: Pre-launch security reminder
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: ukraine/isitcooked@v0
+        with:
+          # Optional: set repo variable PRODUCTION_DOMAIN, or hardcode here
+          domain: ${{ vars.PRODUCTION_DOMAIN }}

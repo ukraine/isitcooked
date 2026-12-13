@@ -1,0 +1,42 @@
+{
+  "name": "isitcooked",
+  "version": "0.1.0",
+  "description": "Pre-launch security checklist + CLI that opens the free isitcooked. passive scanner (audit.yatsiv.com)",
+  "type": "module",
+  "bin": {
+    "isitcooked": "./bin/isitcooked.js"
+  },
+  "files": [
+    "bin",
+    "CHECKLIST.md",
+    "action.yml",
+    "LICENSE"
+  ],
+  "scripts": {
+    "start": "node ./bin/isitcooked.js",
+    "test": "node --test ./test/cli.test.js"
+  },
+  "keywords": [
+    "security",
+    "pre-launch",
+    "checklist",
+    "web-security",
+    "appsec",
+    "devtools",
+    "vibe-coding",
+    "scanner"
+  ],
+  "author": "Yuriy Yatsiv <yuriy@yatsiv.com>",
+  "license": "MIT",
+  "homepage": "https://audit.yatsiv.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ukraine/isitcooked.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ukraine/isitcooked/issues"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

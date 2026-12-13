@@ -5,7 +5,7 @@
  */
 
 import { spawn } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { runChecks } from "../lib/checks.js";
@@ -117,8 +117,18 @@ export async function main(argv = process.argv.slice(2)) {
   return 0;
 }
 
-const isDirect = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
-if (isDirect) {
+/** True when this file is the process entry (works through npm global/npx symlinks). */
+function isMainModule() {
+  const entry = process.argv[1];
+  if (!entry) return false;
+  try {
+    return realpathSync(entry) === fileURLToPath(import.meta.url);
+  } catch {
+    return false;
+  }
+}
+
+if (isMainModule()) {
   main().then((code) => {
     process.exitCode = code;
   }).catch((err) => {

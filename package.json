@@ -1,10 +1,10 @@
 {
   "name": "isitcooked",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Local zero-auth passive pre-launch security checks (headers, DNS email, crawl files, .env/.git/source-map exposure) + link to audit.yatsiv.com",
   "type": "module",
   "bin": {
-    "isitcooked": "./bin/isitcooked.js"
+    "isitcooked": "bin/isitcooked.js"
   },
   "files": [
     "bin",
